@@ -341,9 +341,11 @@ function ghcr
     if test -z "$action"
         if test -n "$template"
             set action clone
+        else if test $has_endles -eq 1
+            set action push
         else if test $has_git -eq 1 -a $has_commits -eq 1
             set action push
-        else if test $has_git -eq 1 -a $has_commits -eq 0 -a $has_endles -eq 1
+        else if test $has_git -eq 1 -a $has_commits -eq 0 -a
             set action push
         else
             set action clone

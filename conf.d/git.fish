@@ -620,6 +620,7 @@ end
 
 function gm
     set -l final_branch main
+    set -l period_branch develop
     set -l force 0
     set -l dry_run 0
 
@@ -652,12 +653,13 @@ function gm
 
         if test "$current_branch" = develop
             # develop → main
-            git merge $final_branch -m "Merge main into develop"
-            echo -e "\033[32m✅ all merged to develop \033[0m"
+            gco $final_branch
+            git merge $current_branch -m "Merge main into develop"
+            echo -e "\033[32m✅ all merged to main \033[0m"
         else
             # любая другая ветка → develop
-            git checkout $final_branch >/dev/null 2>&1 || true
-            git merge "$current_branch" -m "Merge $current_branch into develop"
+            git checkout -b $period_branch >/dev/null 2>&1 || true
+            git merge "$current_branch" -m "Merge $current_branch into $period_branch"
             echo -e "\033[32m✅ all merged to develop \033[0m"
         end
 

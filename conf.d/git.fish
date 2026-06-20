@@ -59,10 +59,14 @@ function gco -d "Git checkout with automatic branch detection"
     end
 
     if test (count $argv) = 0
-        git checkout -b develop
-        return
+        if git show-ref --verify --quiet refs/heads/develop
+            git checkout develop
+        else
+            git checkout -b develop
+            echo "⚠️ ветка develop создана"
+        end
+        return 0
     end
-
     # Проверяем существование ветки
     if git show-ref --verify --quiet refs/heads/$argv[1]
         # Ветка существует - переключаемся без -b
@@ -255,7 +259,6 @@ function gph
         if test $verbose = 1
             echo "📤 Pushing to origin..."
         end
-        fi
     end
 end
 # GitHub-cli создание нового репозитория
@@ -651,18 +654,22 @@ function gm
         # Простой gm — зависит от текущего уровня ветки
         set -l current_branch (git branch --show-current)
 
-        if test "$current_branch" = develop
+        if test "$current_branch" = main
+            # main ~> main  
+            git merge $current_branch -m "Merge main into main"
+            echo -e "\033[32m✅ all merged to main \033[0m"
+        else if test "$current_branch" = develop
             # develop → main
             gco $final_branch
-            git merge $current_branch -m "Merge main into develop"
+            git merge $current_branch -m "Merge main into main"
             echo -e "\033[32m✅ all merged to main \033[0m"
         else
             # любая другая ветка → develop
             git checkout -b $period_branch >/dev/null 2>&1 || true
-            git merge "$current_branch" -m "Merge $current_branch into $period_branch"
+            git merge "$current_branch" -m "Merge $current_branch into $period"
             echo -e "\033[32m✅ all merged to develop \033[0m"
         end
-
+        return
     else if test (count $argv) = 1
         set final_branch "$argv[1]"
         if not git show-ref --verify --quiet refs/heads/$final_branch
